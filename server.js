@@ -1,26 +1,32 @@
-const express = require('express');
-const mongoose = require ('mongoose');
-const cors = require ('cors');
+const express=require("express");
+const connectDB=require("./config/db");
+const bookRoute=require("./routes/bookRoute");
 
-const path = require ('path');
+const dotenv=require("dotenv");
+dotenv.config();
 
-const app = express ();
-const PORT = 3000;
+const app=express();
 
-app.use(cors());                               
-app.use(express.json());                      
-app.use(express.static('public'));
+// middleware
+app.use(express.json());
+app.use(express.urlencoded({extended:true}));
 
+// database
 
-mongoose.connect('mongodb://localhost:27017/bookdb') 
-  .then(() => console.log('✅ Connected to MongoDB')) 
-  .catch(err => console.error('❌ MongoDB Error:', err));
+connectDB();
 
+// router
+app.get("/",(req,res)=>{
+    res.send("API IS working...");
 
-const bookRoutes = require('./routes/books'); 
-app.use('/api/books', bookRoutes);   
-
-
-app.listen(PORT, () => {              
-  console.log(`🚀 Server running at http://localhost:${PORT}`); 
 });
+
+app.use("/api",bookRoute);
+
+//
+
+const port=process.env.PORT||8000
+app.listen(port,()=>{
+    console.log(`server is running at ${port}`);
+    
+})
